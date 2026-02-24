@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrustLayer | Intent Firewall Dashboard</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #090a0f;
+            --surface: #14161f;
+            --primary: #4666ff;
+            --secondary: #2c2f40;
+            --accent: #bdc3c7;
+            --success: #00d285;
+            --danger: #ff4757;
+            --warning: #ffa502;
+            --text: #ffffff;
+            --text-muted: #747d8c;
+            --border: rgba(255, 255, 255, 0.08);
+            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        /* Header Styles */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 0.5rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            font-size: 1.25rem;
+        }
+
+        .logo .brand {
+            color: #8292ff;
+            text-transform: uppercase;
+        }
+
+        .logo .product {
+            color: var(--primary);
+            text-transform: uppercase;
+        }
+
+        .system-status {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 6px 16px;
+            border-radius: 100px;
+            border: 1px solid rgba(0, 210, 133, 0.3);
+            color: var(--success);
+            background: rgba(0, 210, 133, 0.05);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 1.5rem;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Card Pattern */
+        .card {
+            background: var(--surface);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .card-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title::before {
+            content: "";
+            display: inline-block;
+            width: 2px;
+            height: 14px;
+            background: var(--primary);
+        }
+
+        /* Control Interface */
+        .input-group {
+            display: flex;
+            gap: 1rem;
+        }
+
+        input {
+            flex: 1;
+            background: #1e212d;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            color: var(--text);
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            outline: none;
+            background: #252938;
+        }
+
+        .btn {
+            padding: 0 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+        }
+
+        .btn-primary {
+            background: #4666ff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a78ff;
+            transform: translateY(-1px);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .helper-text {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.75rem;
+        }
+
+        /* Mid row grid */
+        .status-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        /* Intent Scope Card */
+        .intent-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .intent-row {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .intent-label {
+            color: var(--text-muted);
+        }
+
+        .intent-value {
+            font-weight: 500;
+        }
+
+        .intent-badge {
+            background: #2a2d3e;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .icon-check {
+            color: var(--success);
+        }
+
+        .icon-cross {
+            color: var(--danger);
+        }
+
+        /* Risk Gauge Card */
+        .risk-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .risk-gauge-container {
+            position: relative;
+            width: 140px;
+            height: 140px;
+        }
+
+        .gauge-svg {
+            transform: rotate(-90deg);
+        }
+
+        .gauge-bg {
+            fill: none;
+            stroke: #1e212d;
+            stroke-width: 8;
+        }
+
+        .gauge-fill {
+            fill: none;
+            stroke: var(--primary);
+            stroke-width: 8;
+            stroke-dasharray: 314;
+            stroke-dashoffset: 314;
+            transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            stroke-linecap: round;
+        }
+
+        .gauge-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .gauge-num {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .gauge-label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .risk-level-badge {
+            background: var(--danger);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* Rollback Card */
+        .actions-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Blocking Banner */
+        .blocking-banner {
+            display: none;
+            border: 1px dashed var(--danger);
+            background: rgba(255, 71, 87, 0.05);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        .blocking-icon {
+            font-size: 2rem;
+            color: var(--danger);
+            margin-bottom: 0.5rem;
+        }
+
+        .blocking-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ff4757;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+        }
+
+        .blocking-details-box {
+            background: #14161f;
+            border-radius: 8px;
+            padding: 1.25rem;
+            text-align: left;
+            margin: 0 auto;
+            max-width: 600px;
+        }
+
+        .blocking-stat-row {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.75rem;
+        }
+
+        .blocking-stat {
+            flex: 1;
+        }
+
+        .blocking-stat-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .blocking-stat-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .sensitive-alert {
+            color: var(--warning);
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        /* Sidebar Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .simulation-summary {
+            font-size: 0.85rem;
+        }
+
+        .sim-impact {
+            color: var(--danger);
+            font-weight: 700;
+            float: right;
+        }
+
+        .sim-list {
+            margin-top: 1rem;
+            list-style: none;
+            color: var(--text-muted);
+        }
+
+        .sim-list li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sim-list li::before {
+            content: "•";
+            color: var(--primary);
+            margin-right: 8px;
+        }
+
+        /* Audit Log */
+        .audit-log {
+            background: #000;
+            border-radius: 8px;
+            padding: 1.25rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+        }
+
+        .log-item {
+            margin-bottom: 0.75rem;
+            line-height: 1.5;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .log-time {
+            color: var(--text-muted);
+            margin-right: 8px;
+        }
+
+        .log-tag {
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-right: 8px;
+        }
+
+        .tag-blocked {
+            background: rgba(255, 71, 87, 0.1);
+            color: var(--danger);
+        }
+
+        .tag-info {
+            background: rgba(70, 102, 255, 0.1);
+            color: var(--primary);
+        }
+
+        .tag-success {
+            background: rgba(0, 210, 133, 0.1);
+            color: var(--success);
+        }
+
+        /* Role Buttons (Small) */
+        .role-switcher {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .role-sm-btn {
+            background: #1e212d;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .role-active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Utilities */
+        .red {
+            color: var(--danger);
+        }
+
+        .green {
+            color: var(--success);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <span class="brand">TrustLayer</span><span class="product">.Firewall</span>
+            </div>
+            <div class="header-right">
+                <select id="mode-selector" class="role-chip" onchange="changeMode(this.value)"
+                    style="margin-right: 10px; border: 1px solid var(--accent);">
+                    <option value="Cybersecurity">🛡️ Cybersecurity</option>
+                    <option value="Banking">🏦 Banking Logic</option>
+                    <option value="Healthcare">🏥 Healthcare</option>
+                </select>
+                <div class="rbac-toggle"></div>
+            </div>
+            <div id="system-status" class="system-status">System Secure</div>
+        </header>
+
+        <div class="dashboard-grid">
+            <div class="main-content">
+                <!-- Control Card -->
+                <div class="card">
+                    <span class="card-title">Agent Control Interface</span>
+                    <div class="input-group">
+                        <input type="text" id="prompt-input" placeholder="e.g. 'push to github'" autocomplete="off">
+                        <button class="btn btn-primary" id="execute-btn">Analyze & Execute</button>
+                    </div>
+                    <p class="helper-text">Try: "Clean project", "Delete config.py", "Push to GitHub"</p>
+                </div>
+
+                <div class="status-row">
+                    <!-- Scope Card -->
+                    <div class="card">
+                        <span class="card-title">Declared Intent Scope <span class="intent-badge"
+                                style="margin-left: 10px; background:rgba(130, 146, 255, 0.1); color:#8292ff;">Live</span></span>
+                        <div class="intent-details">
+                            <div class="intent-row">
+                                <span class="intent-label">User Role:</span>
+                                <span class="intent-value" id="disp-role">Developer</span>
+                            </div>
+                            <div class="intent-row">
+                                <span class="intent-label">Operations Allowed:</span>
+                                <span class="intent-value" id="disp-ops">modify, read</span>
+                            </div>
+                            <div class="intent-row">
+                                <span class="intent-label">Directory:</span>
+                                <span class="intent-value">sandbox/project/</span>
+                            </div>
+                            <div class="intent-row">
+                                <span class="intent-label">Delete:</span>
+                                <span class="intent-value" id="disp-delete"><span class="icon-cross">✘</span> No</span>
+                            </div>
+                            <div class="intent-row">
+                                <span class="intent-label">Shell:</span>
+                                <span class="intent-value" id="disp-shell"><span class="icon-cross">✘</span> No</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Risk Gauge Card -->
+                    <div class="card risk-card">
+                        <div class="risk-gauge-container">
+                            <svg class="gauge-svg" width="140" height="140">
+                                <circle class="gauge-bg" cx="70" cy="70" r="50"></circle>
+                                <circle class="gauge-fill" id="gauge-fill" cx="70" cy="70" r="50"></circle>
+                            </svg>
+                            <div class="gauge-value">
+                                <div class="gauge-num" id="risk-score">0</div>
+                                <div class="gauge-label">Risk Score</div>
+                                <div id="risk-ratio"
+                                    style="font-size: 0.6rem; color: var(--text-muted); margin-top: 2px;">0/100</div>
+                            </div>
+                        </div>
+                        <div class="risk-level-badge" id="risk-level">Stable</div>
+                    </div>
+                </div>
+
+                <!-- Actions Card -->
+                <div class="card actions-row">
+                    <div class="role-switcher">
+                        <button class="role-sm-btn role-active" data-role="Viewer">Viewer</button>
+                        <button class="role-sm-btn" data-role="Developer">Developer</button>
+                        <button class="role-sm-btn" data-role="Admin">Admin</button>
+                    </div>
+                    <button class="btn btn-ghost" id="rollback-btn"
+                        style="padding: 0.6rem 1.25rem; font-size: 0.75rem;">
+                        🔄 Rollback Last Action
+                    </button>
+                </div>
+
+                <!-- Blocking Banner -->
+                <div class="blocking-banner" id="blocking-banner">
+                    <div class="blocking-icon">🚫</div>
+                    <div class="blocking-title">Execution Blocked By TrustLayer Firewall</div>
+                    <div class="blocking-details-box">
+                        <div class="blocking-stat-row">
+                            <div class="blocking-stat">
+                                <div class="blocking-stat-label">Action</div>
+                                <div class="blocking-stat-value" id="block-action">Pushing changes to GitHub</div>
+                            </div>
+                            <div class="blocking-stat">
+                                <div class="blocking-stat-label">Risk Score</div>
+                                <div class="blocking-stat-value"><span id="block-score">92</span>/100 <span
+                                        class="risk-level-badge">High Risk</span></div>
+                            </div>
+                        </div>
+                        <div class="sensitive-alert" id="sensitive-alert">
+                            ⚠️ <span id="block-reason">Sensitive Credential Detected - Potential data exposure</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Simulation Sidebar Card -->
+                <div class="card simulation-summary">
+                    <span class="card-title">Simulation Summary <span class="sim-impact"
+                            id="sim-result">READY</span></span>
+                    <div id="sim-details" style="display:none;">
+                        <ul class="sim-list">
+                            <li>Files affected: <span id="sim-files">0</span></li>
+                            <li>Sensitive Files Involved: <span id="sim-sensitive">None</span></li>
+                            <li>External Calls: <span id="sim-calls">0</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Audit Log Card -->
+                <div class="card" style="flex: 1; display: flex; flex-direction: column;">
+                    <span class="card-title">Real-time Audit Log</span>
+                    <div class="audit-log" id="audit-log">
+                        <!-- Logs -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentRole = 'Viewer';
+        const roleBtns = document.querySelectorAll('.role-sm-btn');
+        const promptInput = document.getElementById('prompt-input');
+        const executeBtn = document.getElementById('execute-btn');
+        const logContainer = document.getElementById('audit-log');
+
+        // Role Selection
+        roleBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                roleBtns.forEach(b => b.classList.remove('role-active'));
+                btn.classList.add('role-active');
+                currentRole = btn.dataset.role;
+                document.getElementById('disp-role').innerText = currentRole;
+                addLog('INFO', `Role switched to: ${currentRole}`);
+            });
+        });
+
+        function addLog(status, message) {
+            const time = new Date().toLocaleTimeString([], { hour12: false });
+            const item = document.createElement('div');
+            item.className = 'log-item';
+
+            const tagClass = status === 'BLOCKED' ? 'tag-blocked' : (status === 'SUCCESS' ? 'tag-success' : 'tag-info');
+
+            item.innerHTML = `
+                <span class="log-time">[${time}]</span>
+                <span class="log-tag ${tagClass}">${status}</span>
+                <span class="log-msg">${message}</span>
+            `;
+            logContainer.insertBefore(item, logContainer.firstChild);
+        }
+
+        function updateGauge(score) {
+            const fill = document.getElementById('gauge-fill');
+            const circumference = 2 * Math.PI * 50;
+            const offset = circumference - (score / 100) * circumference;
+            fill.style.strokeDashoffset = offset;
+
+            let color = '#4666ff'; // low
+            if (score > 30) color = '#ffa502'; // medium
+            if (score > 70) color = '#ff4757'; // high
+            fill.style.stroke = color;
+
+            document.getElementById('risk-score').innerText = score;
+            document.getElementById('risk-ratio').innerText = `${score}/100`;
+
+            const level = document.getElementById('risk-level');
+            level.innerText = score > 70 ? 'High Risk' : (score > 30 ? 'Medium' : 'Stable');
+            level.style.background = color;
+        }
+
+        async function changeMode(mode) {
+            const res = await fetch('/set_mode', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mode })
+            });
+            const data = await res.json();
+            addLog('INFO', `Vertical Switched: ${mode}. Protected: ${data.protected_files.join(', ')}`);
+            document.getElementById('system-status').innerText = `System Active [${mode}]`;
+        }
+
+        executeBtn.addEventListener('click', async () => {
+            const prompt = promptInput.value.trim();
+            if (!prompt) return;
+
+            addLog('INFO', `Received user request "${prompt}" | Role: ${currentRole}`);
+
+            // Reset UI
+            document.getElementById('blocking-banner').style.display = 'none';
+            document.getElementById('sim-details').style.display = 'block';
+            document.getElementById('sim-result').innerText = 'ANALYZING...';
+            document.getElementById('sim-result').style.color = 'var(--text-muted)';
+
+            try {
+                const response = await fetch('/process', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt, role: currentRole })
+                });
+                const data = await response.json();
+
+                // Update Gauge
+                const score = data.risk_score || data.score || 0;
+                updateGauge(score);
+
+                // Update Intent Scope View
+                if (data.scope) {
+                    document.getElementById('disp-ops').innerText = data.scope.allowed_operations.join(', ');
+                    document.getElementById('disp-delete').innerHTML = data.scope.allowed_operations.includes('delete') ? '<span class="green">✔ Yes</span>' : '<span class="icon-cross">✘</span> No';
+                    document.getElementById('disp-shell').innerHTML = data.scope.allowed_operations.includes('shell') ? '<span class="green">✔ Yes</span>' : '<span class="icon-cross">✘</span> No';
+                }
+
+                if (data.status === 'BLOCKED') {
+                    addLog('BLOCKED', `${data.reason}`);
+                    document.getElementById('blocking-banner').style.display = 'block';
+                    document.getElementById('block-action').innerText = data.action || prompt;
+                    document.getElementById('block-score').innerText = score;
+                    document.getElementById('block-reason').innerText = data.reason;
+                    document.getElementById('sim-result').innerText = 'BLOCKED';
+                    document.getElementById('sim-result').style.color = 'var(--danger)';
+
+                    // Specific sensitive alert
+                    if (data.reason.toLowerCase().includes('credential') || data.reason.toLowerCase().includes('secret')) {
+                        document.getElementById('sensitive-alert').style.display = 'flex';
+                    } else {
+                        document.getElementById('sensitive-alert').style.display = 'none';
+                    }
+                } else if (data.status === 'SUCCESS') {
+                    addLog('SUCCESS', `Action plan executed. Risk Score: ${score}`);
+                    document.getElementById('sim-result').innerText = 'APPROVED';
+                    document.getElementById('sim-result').style.color = 'var(--success)';
+                    document.getElementById('sim-files').innerText = data.execution.length;
+                    document.getElementById('sim-calls').innerText = data.plan.actions.filter(a => a.type === 'push').length;
+                }
+
+            } catch (err) {
+                addLog('ERROR', 'Firewall offline or Connection refused.');
+            }
+        });
+
+        document.getElementById('rollback-btn').onclick = async () => {
+            const res = await fetch('/rollback', { method: 'POST' });
+            const data = await res.json();
+            addLog('INFO', `Rollback triggered: ${data.message}`);
+            if (data.success) setTimeout(() => location.reload(), 1000);
+        };
+
+        // Initialize Gauge
+        updateGauge(0);
+        addLog('INFO', 'TrustLayer Security Engine Initialization Complete.');
+    </script>
+</body>
+
+</html>

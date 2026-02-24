@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env
+.file_hashes.json
+audit.log
+backup/
+sandbox/project/*.bak
+test_output.txt
